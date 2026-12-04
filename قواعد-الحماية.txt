@@ -1,0 +1,30 @@
+الصق ده في Firestore > Rules (امسح القديم الأول) وبعدين Publish.
+غيّر ADMIN_EMAIL لإيميل الأدمن، وTEAM_EMAIL لإيميل الفريق اللي عملته قبل كده.
+الاتنين بحروف صغيرة وبين علامتين ' ' من غير مسافات.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'ADMIN_EMAIL';
+    }
+    function isMember() {
+      return request.auth != null && (request.auth.token.email == 'ADMIN_EMAIL'
+        || request.auth.token.email == 'TEAM_EMAIL');
+    }
+    match /items/{id} {
+      allow read: if isMember();
+      allow create, delete: if isAdmin();
+      // الفريق يقدر يغيّر "out" بس (طلّع/رجّع) وفي حدود العدد الكلي
+      allow update: if isAdmin() || (isMember()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['out'])
+        && request.resource.data.out is number
+        && request.resource.data.out >= 0
+        && request.resource.data.out <= resource.data.total);
+    }
+    match /log/{id} {
+      allow read, create: if isMember();
+      allow delete: if isAdmin();
+    }
+  }
+}
