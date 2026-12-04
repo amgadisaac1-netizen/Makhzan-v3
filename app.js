@@ -25,7 +25,8 @@ function change(item, delta) {
   if (out < 0) throw new Error(`اللي برّه ${item.out} بس`);
   return out;
 }
-const entry = (name, text) => ({ who: me || 'بدون اسم', name, text, at: Date.now() });
+const entry = (name, text, extra) => ({ who: me || 'بدون اسم', name, text, at: Date.now(), ...Object.fromEntries(Object.entries(extra || {}).filter(([, v]) => v)) });
+const noteText = l => [l.where && `فين: ${l.where}`, l.why && `ليه: ${l.why}`, l.note && `ملاحظة: ${l.note}`].filter(Boolean).join(' · ');
 
 function render() {
   const tabs = [['all', 'الكل'], ...CATS, ['log', 'سجل الحركة']];
@@ -58,12 +59,12 @@ const timeOf = t => new Date(t).toLocaleTimeString('ar-EG', { hour: 'numeric', m
 function renderLog() {
   const q = logQ.trim().toLowerCase();
   const rows = log.filter(l => (!logDay || dayKey(l.at) === logDay) &&
-    (!q || [l.who, l.name, l.text, dayName(l.at)].join(' ').toLowerCase().includes(q)));
+    (!q || [l.who, l.name, l.text, noteText(l), dayName(l.at)].join(' ').toLowerCase().includes(q)));
   const groups = new Map();
   rows.forEach(l => { const k = dayKey(l.at); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(l); });
   const out = [...groups.values()].map(ls => el('section', { className: 'day' },
     el('div', { className: 'head' }, el('h2', { textContent: dayName(ls[0].at) }), el('span', { className: 'cnt', textContent: `${ls.length} حركة` })),
-    el('ul', {}, ...ls.map(l => el('li', {}, el('b', { textContent: timeOf(l.at) }), ` ${l.who}: ${l.text} — ${l.name}`)))));
+    el('ul', {}, ...ls.map(l => el('li', {}, el('b', { textContent: timeOf(l.at) }), ` ${l.who}: ${l.text} — ${l.name}`, noteText(l) ? el('span', { className: 'note', textContent: noteText(l) }) : '')))));
   if (!out.length) out.push(el('p', { className: 'empty', textContent: log.length ? 'مفيش نتايج للبحث ده.' : 'لسه مفيش حركة.' }));
   if (store?.setDays && !logDay) out.push(el('button', { textContent: `عرض أقدم (معروض آخر ${logDays} يوم)`, onclick: () => { store.setDays(logDays + 7); } }));
   $('list').replaceChildren(...out);
@@ -76,16 +77,40 @@ $('ld').onchange = () => {
 };
 $('lclear').onclick = () => { logQ = logDay = ''; $('lq').value = $('ld').value = ''; renderLog(); };
 
+let mres = null;
+function askMove(i, sign, n) {
+  return new Promise(res => {
+    mres = res;
+    const take = sign > 0;
+    $('mtitle').textContent = `${take ? 'طلّعت' : 'رجّعت'} ${n} — ${i.name}`;
+    $('lwhere').hidden = $('lwhy').hidden = !take;
+    $('mwhere').required = $('mwhy').required = take;
+    $('lnote').hidden = take;
+    ['mwhere', 'mwhy', 'mnote'].forEach(id => $(id).value = '');
+    $('mdlg').showModal();
+  });
+}
+$('mform').onsubmit = e => {
+  e.preventDefault();
+  const r = mres; mres = null; $('mdlg').close();
+  r?.({ where: $('mwhere').value.trim(), why: $('mwhy').value.trim(), note: $('mnote').value.trim() });
+};
+$('mcancel').onclick = () => $('mdlg').close();
+$('mdlg').onclose = () => { if (mres) { mres(null); mres = null; } };
+
 function card(i) {
   const left = i.total - i.out;
   const input = el('input', { id: 'q-' + i.id, type: 'number', min: 1, inputMode: 'numeric', value: qty[i.id] ?? 1 });
   input.setAttribute('aria-label', 'العدد');
   input.oninput = () => qty[i.id] = input.value;
+  const last = log.find(l => l.name === i.name && noteText(l));
   const move = async sign => {
     const n = Number(input.value);
     if (!Number.isInteger(n) || n < 1) return toast('اكتب عدد صحيح أكبر من صفر');
     if (!me) return show();
-    try { await store.move(i.id, sign * n); delete qty[i.id]; render(); toast(`${sign > 0 ? 'طلّعت' : 'رجّعت'} ${n} — ${i.name}`); }
+    const extra = await askMove(i, sign, n);
+    if (!extra) return;
+    try { await store.move(i.id, sign * n, extra); delete qty[i.id]; render(); toast(`${sign > 0 ? 'طلّعت' : 'رجّعت'} ${n} — ${i.name}`); }
     catch (e) { toast(e.code ? 'ماتسجلتش. اتأكد من النت وجرب تاني' : e.message); }
   };
   const stat = (cls, n, t) => el('div', { className: cls }, el('b', { textContent: n }), el('span', { textContent: t }));
@@ -94,6 +119,7 @@ function card(i) {
       el('span', { className: 'who' }, i.image ? el('img', { className: 'thumb', src: i.image, alt: '' }) : '', i.name),
       isAdmin ? el('button', { className: 'link', textContent: 'تعديل', onclick: () => openDialog(i) }) : ''),
     el('div', { className: 'nums' }, stat('', i.total, 'معانا'), stat('o', i.out, 'برّه'), stat('r' + (left ? '' : ' zero'), left, 'متبقي')),
+    last ? el('div', { className: 'last', textContent: `آخر استخدام (${last.who}، ${dayName(last.at)}): ${noteText(last)}` }) : '',
     el('div', { className: 'act' }, input,
       el('button', { className: 'main', textContent: 'طلّع', disabled: left < 1, onclick: () => move(1) }),
       el('button', { textContent: 'رجّع', disabled: i.out < 1, onclick: () => move(-1) })));
@@ -159,12 +185,12 @@ $('who').onclick = () => { $('nameinput').value = me; me = ''; show(); $('namein
 function localStore() {
   const KEY = 'makhzan-demo';
   const load = () => { let d; try { d = JSON.parse(get(KEY)); } catch {} d ||= { items: defaults(), log: [] }; items = d.items; log = d.log; render(); };
-  const commit = (name, text) => { log = [entry(name, text), ...log].slice(0, 1000); put(KEY, JSON.stringify({ items, log })); render(); };
+  const commit = (name, text, note) => { log = [entry(name, text, note), ...log].slice(0, 1000); put(KEY, JSON.stringify({ items, log })); render(); };
   const find = id => { const i = items.find(x => x.id === id); if (!i) throw new Error('الصنف اتحذف'); return i; };
   addEventListener('storage', load);
   isAdmin = true; $('demo').hidden = false; signedIn = true; show(); $('status').textContent = 'بدون مزامنة'; load();
   return {
-    async move(id, d) { const i = find(id); i.out = change(i, d); commit(i.name, `${d > 0 ? 'طلّع' : 'رجّع'} ${Math.abs(d)}`); },
+    async move(id, d, note) { const i = find(id); i.out = change(i, d); commit(i.name, `${d > 0 ? 'طلّع' : 'رجّع'} ${Math.abs(d)}`, note); },
     async save(id, cat, name, total, image) {
       if (id) { const i = find(id); if (total < i.out) throw new Error(`فيه ${i.out} برّه، العدد مينفعش يقل عنهم`); Object.assign(i, { name, total, image }); }
       else items.push({ id: 'x' + Date.now(), cat, name, total, out: 0, image });
@@ -190,8 +216,8 @@ async function cloudStore(config) {
     const ref = id ? F.doc(col, id) : F.doc(col);
     let cur = null;
     if (id) { const s = await t.get(ref); if (!s.exists()) throw new Error('الصنف اتحذف'); cur = s.data(); }
-    const [name, text] = fn(t, ref, cur);
-    t.set(F.doc(logs), entry(name, text));
+    const [name, text, note] = fn(t, ref, cur);
+    t.set(F.doc(logs), entry(name, text, note));
   });
   Au.onAuthStateChanged(auth, user => {
     stops.forEach(s => s()); stops = []; logStop?.(); logStop = null;
@@ -217,7 +243,7 @@ async function cloudStore(config) {
   $('logout').onclick = () => Au.signOut(auth);
   return {
     setDays: n => { logDays = n; subLog(); },
-    move: (id, d) => tx(id, (t, ref, i) => { t.update(ref, { out: change(i, d) }); return [i.name, `${d > 0 ? 'طلّع' : 'رجّع'} ${Math.abs(d)}`]; }),
+    move: (id, d, note) => tx(id, (t, ref, i) => { t.update(ref, { out: change(i, d) }); return [i.name, `${d > 0 ? 'طلّع' : 'رجّع'} ${Math.abs(d)}`, note]; }),
     save: (id, cat, name, total, image) => tx(id, (t, ref, i) => {
       if (i) { if (total < i.out) throw new Error(`فيه ${i.out} برّه، العدد مينفعش يقل عنهم`); t.update(ref, { name, total, image }); }
       else t.set(ref, { cat, name, total, out: 0, image });
