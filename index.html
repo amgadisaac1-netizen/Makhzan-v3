@@ -56,6 +56,7 @@ dialog::backdrop{background:#0008}
 #login,#namegate{max-width:360px;margin:30px auto}
 .logbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .logbar #lq{flex:2;min-width:160px}
+#outonly[aria-pressed=true]{background:var(--accent);color:var(--on)}
 .cnt{color:var(--mute);font-size:.85rem}
 .day{margin-bottom:18px}
 .note{display:block;margin-top:4px;padding:4px 10px;border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
@@ -86,7 +87,12 @@ li b{font-variant-numeric:tabular-nums;margin-inline-end:4px}
     <button class="main">ابدأ</button>
   </form>
   <main id="app" hidden>
+    <div id="findbar" class="logbar">
+      <input id="iq" type="search" placeholder="دوّر على صنف…" aria-label="بحث عن صنف">
+      <button type="button" id="outonly" aria-pressed="false">اللي برّه بس</button>
+    </div>
     <nav id="tabs"></nav>
+    <button id="addcat" class="main" hidden style="margin-bottom:14px">+ قسم جديد</button>
     <div id="logbar" class="logbar" hidden>
       <input id="lq" type="search" placeholder="ابحث…">
       <input id="ld" type="date" aria-label="اليوم">
@@ -103,10 +109,15 @@ li b{font-variant-numeric:tabular-nums;margin-inline-end:4px}
   <div class="row"><button class="main" value="ok">حفظ</button><button type="button" id="cancel">إلغاء</button></div>
   <button type="button" class="link" id="del">حذف الصنف</button>
 </form></dialog>
+<dialog id="cdlg"><form id="cform">
+  <h2>قسم جديد</h2>
+  <label>اسم القسم<br><input id="cname" maxlength="40" style="width:100%" placeholder="مثلاً: كابلات الباور" required></label>
+  <div class="row"><button class="main">إضافة</button><button type="button" id="ccancel">إلغاء</button></div>
+</form></dialog>
 <dialog id="mdlg"><form id="mform">
   <h2 id="mtitle"></h2>
-  <label id="lwhere">هتستخدمها فين؟<br><input id="mwhere" maxlength="80" style="width:100%" placeholder="مثلاً: قاعة الاطفال"></label>
-  <label id="lwhy">وليه؟<br><input id="mwhy" maxlength="120" style="width:100%" placeholder=""></label>
+  <label id="lwhere">هتستخدمها فين؟<br><input id="mwhere" maxlength="80" style="width:100%" placeholder="مثلاً: قاعة النيل"></label>
+  <label id="lwhy">وليه؟<br><input id="mwhy" maxlength="120" style="width:100%" placeholder="مثلاً: فرح"></label>
   <label id="lnote" hidden>ملاحظة (اختياري)<br><input id="mnote" maxlength="120" style="width:100%" placeholder="مثلاً: رجعت سليمة"></label>
   <div class="row"><button class="main">تم</button><button type="button" id="mcancel">إلغاء</button></div>
 </form></dialog>

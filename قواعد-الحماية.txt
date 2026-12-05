@@ -22,6 +22,11 @@ service cloud.firestore {
         && request.resource.data.out >= 0
         && request.resource.data.out <= resource.data.total);
     }
+    // الأقسام اللي الأدمن بيضيفها: الكل يقرأ، والأدمن بس يضيف ويحذف
+    match /cats/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
     match /log/{id} {
       allow read, create: if isMember();
       allow delete: if isAdmin();
