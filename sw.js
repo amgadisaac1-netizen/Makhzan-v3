@@ -1,5 +1,5 @@
-const C='makhzan-v1';
-const FILES=['./','index.html','app.js','config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const C='makhzan-v3';
+const FILES=['./','index.html','incoming.html','trips.html','app.js','incoming.js','trips.js','config.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES))));
 // الشبكة الأول عشان أي تحديث يوصل، والنسخة المحفوظة لو مفيش نت
 self.addEventListener('fetch',e=>{

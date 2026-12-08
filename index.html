@@ -57,6 +57,8 @@ dialog::backdrop{background:#0008}
 .logbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .logbar #lq{flex:2;min-width:160px}
 #outonly[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.linkbtn{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--accent);font-weight:600;text-decoration:none}
 .cnt{color:var(--mute);font-size:.85rem}
 .day{margin-bottom:18px}
 .note{display:block;margin-top:4px;padding:4px 10px;border-radius:8px;background:var(--bg);overflow-wrap:anywhere}
@@ -87,6 +89,7 @@ li b{font-variant-numeric:tabular-nums;margin-inline-end:4px}
     <button class="main">ابدأ</button>
   </form>
   <main id="app" hidden>
+    <div class="links"><a class="linkbtn" href="trips.html">الطلعات (قوائم التحميل) ←</a> <a class="linkbtn" href="incoming.html">معدات جاية من خدمة أخرى ←</a></div>
     <div id="findbar" class="logbar">
       <input id="iq" type="search" placeholder="دوّر على صنف…" aria-label="بحث عن صنف">
       <button type="button" id="outonly" aria-pressed="false">اللي برّه بس</button>
@@ -116,8 +119,8 @@ li b{font-variant-numeric:tabular-nums;margin-inline-end:4px}
 </form></dialog>
 <dialog id="mdlg"><form id="mform">
   <h2 id="mtitle"></h2>
-  <label id="lwhere">هتستخدمها فين؟<br><input id="mwhere" maxlength="80" style="width:100%" placeholder="مثلاً: قاعة النيل"></label>
-  <label id="lwhy">وليه؟<br><input id="mwhy" maxlength="120" style="width:100%" placeholder="مثلاً: فرح"></label>
+  <label id="lwhere">هتستخدمها فين؟<br><input id="mwhere" maxlength="80" style="width:100%"></label>
+  <label id="lwhy">وليه؟<br><input id="mwhy" maxlength="120" style="width:100%"></label>
   <label id="lnote" hidden>ملاحظة (اختياري)<br><input id="mnote" maxlength="120" style="width:100%" placeholder="مثلاً: رجعت سليمة"></label>
   <div class="row"><button class="main">تم</button><button type="button" id="mcancel">إلغاء</button></div>
 </form></dialog>

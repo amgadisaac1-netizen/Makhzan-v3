@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>معدات جاية من خدمة أخرى</title>
+<meta name="theme-color" content="#173f3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="A H W.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--fg:#12211f;--mute:#5b6b68;--line:#d3ddda;--accent:#173f3a;--on:#fff;--out:#a8540a;--bad:#b3261e;--ok:#17704a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1716;--card:#172321;--fg:#e8f0ee;--mute:#9bada9;--line:#2c3d3a;--accent:#6fd0bd;--on:#08201c;--out:#f0a55a;--bad:#ff8a80;--ok:#74d6a3;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 Cairo,Tahoma,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0;font-size:1.4rem;font-weight:800}
+h2{margin:0;font-size:1.1rem}
+a.back{display:inline-block;color:var(--accent);font-weight:600;margin-bottom:6px}
+button,input,textarea{font:inherit;border-radius:8px;border:1px solid var(--line);min-height:42px;padding:4px 12px;background:var(--card);color:var(--fg)}
+textarea{width:100%;min-height:70px;resize:vertical}
+button{cursor:pointer;font-weight:600}
+button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button.link{border:0;background:none;color:var(--mute);min-height:32px;padding:0 6px;text-decoration:underline}
+:focus-visible{outline:3px solid var(--out);outline-offset:1px}
+#status{font-size:.85rem;color:var(--mute)}
+.banner{background:var(--card);border:2px dashed var(--out);border-radius:10px;padding:10px 14px;margin-top:12px}
+.note{color:var(--mute);margin:10px 0 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.bar #q{flex:2;min-width:160px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tabs button{white-space:nowrap;flex:none}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;display:grid;gap:6px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-weight:800;overflow-wrap:anywhere}
+.qty{font-size:1.4rem;color:var(--out);font-variant-numeric:tabular-nums;flex:none}
+.item.got .qty{color:var(--ok)}
+.meta{color:var(--mute);font-size:.9rem;overflow-wrap:anywhere}
+.chip{display:inline-block;border:1px solid var(--out);color:var(--out);border-radius:99px;padding:0 10px;font-size:.8rem}
+.got .chip{border-color:var(--ok);color:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--mute)}
+form{display:grid;gap:10px}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(380px,92vw)}
+dialog::backdrop{background:#0008}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+#msg{position:fixed;bottom:16px;inset-inline:16px;margin:auto;max-width:420px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:10px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← رجوع للمخزن</a>
+  <h1>معدات جاية من خدمة أخرى</h1>
+  <div id="status" role="status">جاري التحميل…</div>
+  <p class="note">الصفحة دي مستقلة، مفيش حاجة هنا بتتحسب في أعداد المخزن.</p>
+  <div class="banner" id="demo" hidden><b>وضع التجربة:</b> البيانات محفوظة على الجهاز ده بس. لتشغيل المزامنة اتبع ملف «خطوات-التشغيل».</div>
+  <div class="banner" id="needlogin" hidden>سجل دخول من <a href="index.html">الصفحة الرئيسية</a> الأول، وبعدين ارجع هنا.</div>
+  <main id="app" hidden>
+    <div class="bar">
+      <input id="q" type="search" placeholder="دوّر بالاسم أو الخدمة…" aria-label="بحث">
+      <button class="main" id="add" hidden>+ معدة جديدة</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </main>
+</div>
+<dialog id="dlg"><form id="form">
+  <h2 id="dtitle"></h2>
+  <label>اسم المعدة<br><input id="iname" maxlength="60" style="width:100%" required></label>
+  <label>العدد<br><input id="iqty" type="number" min="1" max="100000" inputmode="numeric" style="width:100%" required></label>
+  <label>جاية من أي خدمة؟<br><input id="isrc" maxlength="60" style="width:100%" required></label>
+  <label>الميعاد المتوقع (اختياري)<br><input id="idate" type="date" style="width:100%"></label>
+  <label>ملاحظات (اختياري)<br><textarea id="inote" maxlength="200"></textarea></label>
+  <div class="row"><button class="main">حفظ</button><button type="button" id="cancel">إلغاء</button></div>
+  <button type="button" class="link" id="del" hidden>حذف</button>
+</form></dialog>
+<div id="msg" role="alert" hidden></div>
+<script src="config.js"></script>
+<script src="incoming.js"></script>
+</body>
+</html>

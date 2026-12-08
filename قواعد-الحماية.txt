@@ -27,6 +27,18 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isAdmin();
     }
+    // المعدات الجاية من خدمة أخرى: الكل يقرأ، والأدمن بس يكتب
+    match /incoming/{id} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+    // الطلعات: أي حد يسجّل طلعة ويرجّعها، والأدمن بس يحذف
+    match /trips/{id} {
+      allow read, create: if isMember();
+      allow update: if isMember()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'returnedAt', 'returnedBy']);
+      allow delete: if isAdmin();
+    }
     match /log/{id} {
       allow read, create: if isMember();
       allow delete: if isAdmin();
